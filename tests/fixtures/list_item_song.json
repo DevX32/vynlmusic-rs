@@ -1,0 +1,22 @@
+{
+  "musicResponsiveListItemRenderer": {
+    "playlistItemData": { "videoId": "abc123", "playlistSetVideoId": "set1" },
+    "flexColumns": [
+      { "musicResponsiveListItemFlexColumnRenderer": { "text": { "runs": [
+        { "text": "Song Title", "navigationEndpoint": { "watchEndpoint": { "videoId": "abc123" } } }
+      ] } } },
+      { "musicResponsiveListItemFlexColumnRenderer": { "text": { "runs": [
+        { "text": "Artist", "navigationEndpoint": { "browseEndpoint": { "browseId": "UCxyz" } } },
+        { "text": " • " },
+        { "text": "Album", "navigationEndpoint": { "browseEndpoint": { "browseId": "MPREb_1" } } }
+      ] } } }
+    ],
+    "fixedColumns": [
+      { "musicResponsiveListItemFixedColumnRenderer": { "text": { "runs": [ { "text": "3:21" } ] } } }
+    ],
+    "thumbnail": { "musicThumbnailRenderer": { "thumbnail": { "thumbnails": [
+      { "url": "https://img", "width": 60, "height": 60 }
+    ] } } },
+    "badges": [ { "musicInlineBadgeRenderer": { "icon": { "iconType": "MUSIC_EXPLICIT_BADGE" } } } ]
+  }
+}

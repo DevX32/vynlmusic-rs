@@ -1,0 +1,13 @@
+{
+  "playlistPanelVideoRenderer": {
+    "videoId": "vid1",
+    "title": { "runs": [ { "text": "Radio Song" } ] },
+    "lengthText": { "runs": [ { "text": "2:04" } ] },
+    "longBylineText": { "runs": [
+      { "text": "Someone", "navigationEndpoint": { "browseEndpoint": { "browseId": "UCa" } } },
+      { "text": " • " },
+      { "text": "An Album", "navigationEndpoint": { "browseEndpoint": { "browseId": "MPREb_2" } } }
+    ] },
+    "playlistSetVideoId": "set9"
+  }
+}
