@@ -2,10 +2,10 @@ use anyhow::Result;
 use serde_json::json;
 
 use crate::client::YtMusic;
-use crate::context::Client;
+use crate::client::context::Client;
 use crate::models::{Album, Playlist, Track};
-use crate::nav::Nav as _;
 use crate::parse;
+use crate::parse::nav::Nav as _;
 
 pub const SONGS: &str = "EgWKAQIIAQ%3D%3D";
 pub const VIDEOS: &str = "EgWKAQIQAQ%3D%3D";

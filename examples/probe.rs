@@ -185,7 +185,11 @@ async fn main() -> anyhow::Result<()> {
                 )
                 .await?;
             let mut found = Vec::new();
-            vynlmusic::nav::find_all(&response, "musicResponsiveListItemRenderer", &mut found);
+            vynlmusic::parse::nav::find_all(
+                &response,
+                "musicResponsiveListItemRenderer",
+                &mut found,
+            );
             if let Some(item) = found.first() {
                 println!("{}", serde_json::to_string_pretty(item)?);
             }
@@ -199,7 +203,11 @@ async fn main() -> anyhow::Result<()> {
                 )
                 .await?;
             let mut found = Vec::new();
-            vynlmusic::nav::find_all(&response, "musicResponsiveListItemRenderer", &mut found);
+            vynlmusic::parse::nav::find_all(
+                &response,
+                "musicResponsiveListItemRenderer",
+                &mut found,
+            );
             if let Some(item) = found.get(argument.parse::<usize>().unwrap_or(1)) {
                 println!("{}", serde_json::to_string_pretty(item)?);
             }
@@ -245,7 +253,7 @@ async fn main() -> anyhow::Result<()> {
         }
         "likedraw" => {
             let raw = api.playlist("LM").await?.tracks;
-            let deduped = vynlmusic::dedup::collapse(raw.clone());
+            let deduped = vynlmusic::parse::dedup::collapse(raw.clone());
             let videos = raw.iter().filter(|t| t.is_video()).count();
             println!(
                 "raw={} deduped={} removed={} videos_in_raw={}",

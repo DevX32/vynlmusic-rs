@@ -19,7 +19,7 @@ use anyhow::{Context as _, Result, bail};
 use bytes::Bytes;
 
 use crate::client::YtMusic;
-use crate::context::Client;
+use crate::client::context::Client;
 use crate::models::AudioFormat;
 
 /// How much one request asks for. The stream host answers a range this long at full speed.

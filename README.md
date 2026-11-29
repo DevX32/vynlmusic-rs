@@ -8,12 +8,12 @@ A YouTube Music client in Rust.
   search filters (`EgWKAQIIAQ%3D%3D` and friends)
 - `TrackKind::{Song, Video}` — authoritative song-vs-video discrimination,
   straight from YouTube Music
-- `player.rs` / `stream.rs` / `AudioStream` — audio stream resolution and
-  ranged playback with url renewal
-- `potoken.rs` and `deobf.rs` — PO token generation and signature
+- `playback/player`, `playback/stream`, `AudioStream` — audio stream resolution
+  and ranged playback with url renewal
+- `playback/potoken` and `playback/deobf` — PO token generation and signature
   deobfuscation, using a bundled QuickJS runtime (`rquickjs`)
-- `browse.rs` / `library.rs` / `mutate.rs` — albums, playlists, artists,
-  and authenticated library actions
+- `api/browse`, `api/library`, `api/mutate` — albums, playlists, artists, and
+  authenticated library actions
 
 ## Features
 

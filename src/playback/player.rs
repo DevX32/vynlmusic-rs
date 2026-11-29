@@ -9,12 +9,12 @@ use serde_json::json;
 #[cfg(feature = "js")]
 use crate::client::NetworkBlocked;
 use crate::client::YtMusic;
-use crate::context::Client;
-use crate::context::random_string;
+use crate::client::context::Client;
+use crate::client::context::random_string;
 #[cfg(feature = "js")]
 use crate::error::Error;
 use crate::models::AudioFormat;
-use crate::stream::AudioStream;
+use crate::playback::stream::AudioStream;
 
 #[cfg(feature = "js")]
 const CHUNK: u64 = 1024 * 1024;
@@ -362,7 +362,7 @@ impl YtMusic {
             true => self
                 .stream_binding(video_id)
                 .await
-                .map(|binding| crate::potoken::cold_start(&binding))
+                .map(|binding| crate::playback::potoken::cold_start(&binding))
                 .unwrap_or_default(),
             false => self.po_token(video_id).await,
         };
@@ -375,7 +375,7 @@ impl YtMusic {
         &self,
         video_id: &str,
         choice: Choice,
-    ) -> Result<(Ciphered, Arc<crate::deobf::Solver>)> {
+    ) -> Result<(Ciphered, Arc<crate::playback::deobf::Solver>)> {
         self.ciphered_streams(video_id, Client::Music, choice).await
     }
 
@@ -387,7 +387,7 @@ impl YtMusic {
         video_id: &str,
         client: Client,
         choice: Choice,
-    ) -> Result<(Ciphered, Arc<crate::deobf::Solver>)> {
+    ) -> Result<(Ciphered, Arc<crate::playback::deobf::Solver>)> {
         let solver = match choice {
             Choice::Premium => self.solver_soon().await?,
             Choice::Itag(_) | Choice::Within(_) => self.solver().await?,
@@ -464,7 +464,7 @@ impl YtMusic {
             .http
             .get(format!("https://www.youtube.com/embed/{video_id}?html5=1"))
             .header("User-Agent", Client::Embedded.user_agent())
-            .header("Referer", crate::context::EMBED_URL)
+            .header("Referer", crate::client::context::EMBED_URL)
             .send()
             .await
             .context("cannot reach the embed page")?
@@ -580,7 +580,7 @@ async fn range(
     start: u64,
     end: u64,
 ) -> Result<Vec<u8>> {
-    let response = crate::stream::request(http, url, agent, start, end).await?;
+    let response = crate::playback::stream::request(http, url, agent, start, end).await?;
     let chunk = response.bytes().await.context("cannot read stream chunk")?;
     Ok(chunk.to_vec())
 }
@@ -620,7 +620,7 @@ impl Ciphered {
 #[cfg(feature = "js")]
 async fn signed(
     chosen: Ciphered,
-    solver: &crate::deobf::Solver,
+    solver: &crate::playback::deobf::Solver,
     token: &str,
 ) -> Result<AudioFormat> {
     let url = decipher(solver, &chosen).await?;
@@ -671,7 +671,7 @@ fn ciphered(format: &Value) -> Option<Ciphered> {
 }
 
 #[cfg(feature = "js")]
-async fn decipher(solver: &crate::deobf::Solver, format: &Ciphered) -> Result<String> {
+async fn decipher(solver: &crate::playback::deobf::Solver, format: &Ciphered) -> Result<String> {
     let mut url = reqwest::Url::parse(&format.url).context("the stream url does not parse")?;
     let throttle = param(&url, "n");
     let signature = format.signature.as_ref().map(|(_, sig)| sig.as_str());

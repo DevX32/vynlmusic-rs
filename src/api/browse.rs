@@ -2,13 +2,13 @@ use anyhow::{Context as _, Result};
 use serde_json::{Value, json};
 
 use crate::client::YtMusic;
-use crate::context::Client;
+use crate::client::context::Client;
 use crate::models::{
     Album, AlbumDetail, AlbumKind, AlbumRef, Artist, ArtistRef, Playlist, PlaylistDetail,
     PlaylistPage, Track,
 };
-use crate::nav::Nav as _;
 use crate::parse;
+use crate::parse::nav::Nav as _;
 use crate::util::parse_year;
 
 pub(crate) const MAX_PAGES: usize = 50;
@@ -382,7 +382,7 @@ fn playlist_id_of(response: &Value) -> Option<String> {
 
 fn privacy_of(response: &Value) -> Option<String> {
     let mut found = Vec::new();
-    crate::nav::find_all(response, "privacy", &mut found);
+    crate::parse::nav::find_all(response, "privacy", &mut found);
     found
         .into_iter()
         .find_map(|value| value.as_str().map(str::to_string))

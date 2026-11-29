@@ -2,7 +2,7 @@ use anyhow::{Context as _, Result};
 use serde_json::{Value, json};
 
 use crate::client::YtMusic;
-use crate::context::Client;
+use crate::client::context::Client;
 
 impl YtMusic {
     pub async fn rate_track(&self, video_id: &str, liked: bool) -> Result<()> {

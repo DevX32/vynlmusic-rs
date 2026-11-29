@@ -1,7 +1,10 @@
+pub mod dedup;
+pub mod nav;
+
 use serde_json::Value;
 
 use crate::models::{Album, AlbumKind, AlbumRef, ArtistRef, Playlist, Thumbnail, Track, TrackKind};
-use crate::nav::{Nav as _, find_all};
+use crate::parse::nav::{Nav as _, find_all};
 use crate::util::{parse_clock, parse_year};
 
 pub const EXPLICIT_BADGE: &str = "MUSIC_EXPLICIT_BADGE";
@@ -446,7 +449,7 @@ pub fn list_item_playlist(item: &Value) -> Option<Playlist> {
 
 fn has_icon(renderer: &Value, wanted: &str) -> bool {
     let mut icons = Vec::new();
-    crate::nav::find_all(renderer, "iconType", &mut icons);
+    crate::parse::nav::find_all(renderer, "iconType", &mut icons);
     icons
         .into_iter()
         .filter_map(Value::as_str)

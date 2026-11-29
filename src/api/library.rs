@@ -1,13 +1,13 @@
 use anyhow::Result;
 use serde_json::{Value, json};
 
-use crate::browse::MAX_PAGES;
+use crate::api::browse::MAX_PAGES;
 use crate::client::YtMusic;
-use crate::context::Client;
-use crate::dedup;
+use crate::client::context::Client;
 use crate::models::{Album, Identity, Playlist, Profile, Track, TrackKind};
-use crate::nav::{Nav as _, find_all};
 use crate::parse;
+use crate::parse::dedup;
+use crate::parse::nav::{Nav as _, find_all};
 
 pub const LIKED_SONGS: &str = "LM";
 const LIBRARY_ALBUMS: &str = "FEmusic_liked_albums";

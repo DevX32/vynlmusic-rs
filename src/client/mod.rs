@@ -13,7 +13,7 @@ use tokio::sync::RwLock;
 
 pub(crate) mod context;
 
-use crate::context::Client;
+use crate::client::context::Client;
 use crate::error::Error;
 
 const API_BASE: &str = "https://www.youtube.com/youtubei/v1/";
@@ -83,15 +83,15 @@ impl std::error::Error for NetworkBlocked {}
 #[cfg(feature = "js")]
 enum Deobf {
     Idle,
-    Ready(Arc<crate::deobf::Solver>),
-    Unreadable(crate::deobf::Unreadable, Instant),
+    Ready(Arc<crate::playback::deobf::Solver>),
+    Unreadable(crate::playback::deobf::Unreadable, Instant),
 }
 
 #[cfg(feature = "js")]
 impl Deobf {
     /// What every caller gets without starting anything: the running solver, or the failure
     /// of a player script found unreadable less than `PLAYER_RECHECK` ago.
-    fn settled(&self) -> Option<Result<Arc<crate::deobf::Solver>>> {
+    fn settled(&self) -> Option<Result<Arc<crate::playback::deobf::Solver>>> {
         match self {
             Self::Ready(ready) => Some(Ok(ready.clone())),
             Self::Unreadable(known, checked) if checked.elapsed() < PLAYER_RECHECK => {
@@ -108,14 +108,15 @@ impl Deobf {
 async fn start_solver(
     http: &reqwest::Client,
     cache: Option<PathBuf>,
-    known: Option<&crate::deobf::Unreadable>,
-) -> Result<Arc<crate::deobf::Solver>> {
-    let script = crate::deobf::fetch(http, cache.as_deref(), known).await?;
+    known: Option<&crate::playback::deobf::Unreadable>,
+) -> Result<Arc<crate::playback::deobf::Solver>> {
+    let script = crate::playback::deobf::fetch(http, cache.as_deref(), known).await?;
     let id = script.id.clone();
     let started = Instant::now();
-    let solver = tokio::task::spawn_blocking(move || crate::deobf::Solver::start(script, cache))
-        .await
-        .context("the deobfuscator did not start")??;
+    let solver =
+        tokio::task::spawn_blocking(move || crate::playback::deobf::Solver::start(script, cache))
+            .await
+            .context("the deobfuscator did not start")??;
     log::debug!("deobf: player {id} ready in {:?}", started.elapsed());
     Ok(Arc::new(solver))
 }
@@ -129,8 +130,8 @@ pub struct YtMusic {
     authed: Option<Authed>,
     authuser: usize,
     page_id: Option<String>,
-    pub(crate) resolve_cache: crate::dedup::ResolveCache,
-    pub(crate) po_tokens: crate::potoken::PoTokens,
+    pub(crate) resolve_cache: crate::parse::dedup::ResolveCache,
+    pub(crate) po_tokens: crate::playback::potoken::PoTokens,
     /// The account's data sync id, once it has been looked for. The inner `None` records a
     /// look that found nothing, so a signed-in run asks Google for it exactly once.
     #[cfg(feature = "js")]
@@ -191,8 +192,8 @@ impl YtMusic {
             authed: None,
             authuser: 0,
             page_id: None,
-            resolve_cache: crate::dedup::ResolveCache::memory(),
-            po_tokens: crate::potoken::PoTokens::default(),
+            resolve_cache: crate::parse::dedup::ResolveCache::memory(),
+            po_tokens: crate::playback::potoken::PoTokens::default(),
             #[cfg(feature = "js")]
             data_sync: RwLock::new(None),
             #[cfg(feature = "js")]
@@ -213,7 +214,7 @@ impl YtMusic {
     }
 
     pub fn cache_resolutions(mut self, path: PathBuf) -> Self {
-        self.resolve_cache = crate::dedup::ResolveCache::disk(path);
+        self.resolve_cache = crate::parse::dedup::ResolveCache::disk(path);
         self
     }
 
@@ -225,8 +226,8 @@ impl YtMusic {
     /// Mints proof-of-origin tokens through `minter`, a host that has a browser to run
     /// BotGuard in. Without one the client still sends cold start tokens, which only cover
     /// the start of a stream.
-    pub fn mint_po_tokens(mut self, minter: Arc<dyn crate::potoken::Minter>) -> Self {
-        self.po_tokens = crate::potoken::PoTokens::new(Some(minter));
+    pub fn mint_po_tokens(mut self, minter: Arc<dyn crate::playback::potoken::Minter>) -> Self {
+        self.po_tokens = crate::playback::potoken::PoTokens::new(Some(minter));
         self
     }
 
@@ -524,11 +525,11 @@ impl YtMusic {
     ///
     /// The start runs in a task of its own, so a caller that gives up waiting neither stops it
     /// nor makes the next caller begin again. A player script that cannot be read fails every
-    /// caller at once with [`Unreadable`](crate::deobf::Unreadable) instead of being
+    /// caller at once with [`Unreadable`](crate::playback::deobf::Unreadable) instead of being
     /// preprocessed again. Once `PLAYER_RECHECK` has passed the next caller asks which player
     /// is current, and only a new one is tried.
     #[cfg(feature = "js")]
-    pub(crate) async fn solver(&self) -> Result<Arc<crate::deobf::Solver>> {
+    pub(crate) async fn solver(&self) -> Result<Arc<crate::playback::deobf::Solver>> {
         if let Some(settled) = self.solver.read().await.settled() {
             return settled;
         }
@@ -550,7 +551,9 @@ impl YtMusic {
                     Ok(solver)
                 }
                 Err(error) => {
-                    if let Some(unreadable) = error.downcast_ref::<crate::deobf::Unreadable>() {
+                    if let Some(unreadable) =
+                        error.downcast_ref::<crate::playback::deobf::Unreadable>()
+                    {
                         *slot = Deobf::Unreadable(unreadable.clone(), Instant::now());
                     }
                     Err(error)
@@ -564,7 +567,7 @@ impl YtMusic {
     /// The solver when it is ready within `SOLVER_WAIT`, for a caller with another way to play
     /// the track. A start that takes longer goes on for the next caller.
     #[cfg(feature = "js")]
-    pub(crate) async fn solver_soon(&self) -> Result<Arc<crate::deobf::Solver>> {
+    pub(crate) async fn solver_soon(&self) -> Result<Arc<crate::playback::deobf::Solver>> {
         tokio::time::timeout(SOLVER_WAIT, self.solver())
             .await
             .context("the deobfuscator is still starting")?

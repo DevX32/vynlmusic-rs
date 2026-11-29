@@ -2,10 +2,10 @@ use anyhow::Result;
 use serde_json::json;
 
 use crate::client::YtMusic;
-use crate::context::Client;
+use crate::client::context::Client;
 use crate::models::Track;
-use crate::nav::Nav as _;
 use crate::parse;
+use crate::parse::nav::Nav as _;
 
 impl YtMusic {
     pub async fn track_radio(&self, video_id: &str) -> Result<Vec<Track>> {
