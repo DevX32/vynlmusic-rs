@@ -30,3 +30,14 @@ fn panel_track_fixture() {
     );
     assert_eq!(track.set_video_id.as_deref(), Some("set9"));
 }
+
+#[test]
+fn two_row_album_fixture() {
+    let body = fs::read_to_string("tests/fixtures/two_row_album.json").expect("fixture");
+    let item: serde_json::Value = serde_json::from_str(&body).expect("json");
+    let album = vynlmusic::parse::two_row_album(&item).expect("album");
+    assert_eq!(album.browse_id, "MPREb_9");
+    assert_eq!(album.title, "Great Album");
+    assert_eq!(album.year, Some(2019));
+    assert_eq!(album.artists[0].name, "Artist");
+}

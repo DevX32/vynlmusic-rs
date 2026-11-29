@@ -15,6 +15,14 @@ A YouTube Music client in Rust.
 - `api/browse`, `api/library`, `api/mutate` — albums, playlists, artists, and
   authenticated library actions
 
+## Layout
+
+- `api/` — browse, search, library, radio, mutate endpoints
+- `client/` — HTTP client, auth/cookies, request execution
+- `parse/` — response parsing, navigation helpers, dedup
+- `playback/` — player resolution, streams, PO tokens, deobf
+- `models`, `error`, `util` — shared types and helpers
+
 ## Features
 
 - `js` (default) — the embedded JavaScript runtime used to sign player

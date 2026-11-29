@@ -1,0 +1,11 @@
+{
+  "musicTwoRowItemRenderer": {
+    "navigationEndpoint": { "browseEndpoint": { "browseId": "MPREb_9" } },
+    "title": { "runs": [ { "text": "Great Album" } ] },
+    "subtitle": { "runs": [
+      { "text": "Album" }, { "text": " • " },
+      { "text": "Artist", "navigationEndpoint": { "browseEndpoint": { "browseId": "UCb" } } },
+      { "text": " • " }, { "text": "2019" }
+    ] }
+  }
+}
