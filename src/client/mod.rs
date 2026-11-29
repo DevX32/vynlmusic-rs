@@ -11,6 +11,8 @@ use reqwest_cookie_store::{CookieStore, CookieStoreMutex, RawCookie};
 use serde_json::{Value, json};
 use tokio::sync::RwLock;
 
+pub(crate) mod context;
+
 use crate::context::Client;
 use crate::error::Error;
 

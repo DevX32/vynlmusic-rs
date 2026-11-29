@@ -11,6 +11,7 @@ use crate::client::NetworkBlocked;
 use crate::client::YtMusic;
 use crate::context::Client;
 use crate::context::random_string;
+#[cfg(feature = "js")]
 use crate::error::Error;
 use crate::models::AudioFormat;
 use crate::stream::AudioStream;

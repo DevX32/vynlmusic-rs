@@ -11,22 +11,33 @@
 //! # }
 //! ```
 
+#[path = "api/browse.rs"]
 pub mod browse;
 pub mod client;
-pub(crate) mod context;
+pub(crate) use client::context;
+#[path = "parse/dedup.rs"]
 pub mod dedup;
 #[cfg(feature = "js")]
+#[path = "playback/deobf.rs"]
 pub mod deobf;
 pub mod error;
+#[path = "api/library.rs"]
 pub mod library;
 pub mod models;
+#[path = "api/mutate.rs"]
 pub mod mutate;
+#[path = "parse/nav.rs"]
 pub mod nav;
 pub mod parse;
+#[path = "playback/player.rs"]
 pub mod player;
+#[path = "playback/potoken.rs"]
 pub mod potoken;
+#[path = "api/radio.rs"]
 pub mod radio;
+#[path = "api/search.rs"]
 pub mod search;
+#[path = "playback/stream.rs"]
 pub mod stream;
 pub(crate) mod util;
 

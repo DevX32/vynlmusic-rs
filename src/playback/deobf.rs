@@ -5,10 +5,10 @@ use anyhow::{Context as _, Result, bail};
 use regex_lite::Regex;
 use serde_json::Value;
 
-const PRELUDE: &str = include_str!("../assets/js/prelude.js");
-const MERIYAH: &str = include_str!("../assets/js/meriyah.js");
-const ASTRING: &str = include_str!("../assets/js/astring.js");
-const SOLVER: &str = include_str!("../assets/js/solver.js");
+const PRELUDE: &str = include_str!("../../assets/js/prelude.js");
+const MERIYAH: &str = include_str!("../../assets/js/meriyah.js");
+const ASTRING: &str = include_str!("../../assets/js/astring.js");
+const SOLVER: &str = include_str!("../../assets/js/solver.js");
 
 const IFRAME_URL: &str = "https://www.youtube.com/iframe_api";
 const JS_STACK: usize = 16 * 1024 * 1024;
