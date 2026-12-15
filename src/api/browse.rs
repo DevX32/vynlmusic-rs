@@ -317,6 +317,43 @@ impl YtMusic {
             continuation: next_continuation(&response),
         })
     }
+
+    pub async fn lyrics(&self, video_id: &str) -> Result<Option<String>> {
+        let next = self
+            .execute("next", Client::Music, json!({ "videoId": video_id }))
+            .await?;
+        let mut browse_ids = Vec::new();
+        parse::nav::find_all(&next, "browseId", &mut browse_ids);
+        let Some(browse_id) = browse_ids
+            .into_iter()
+            .filter_map(|v| v.as_str().map(str::to_string))
+            .find(|id| id.starts_with("MPLY"))
+        else {
+            return Ok(None);
+        };
+        let response = self
+            .execute("browse", Client::Music, json!({ "browseId": browse_id }))
+            .await?;
+        if let Some(shelf) = parse::find_renderer(&response, "musicDescriptionShelfRenderer")
+            && let Some(text) = shelf.run_text(&["description"])
+        {
+            return Ok(Some(text));
+        }
+        let mut runs = Vec::new();
+        parse::nav::find_all(&response, "runs", &mut runs);
+        for value in runs {
+            if let Some(arr) = value.as_array() {
+                let text = arr
+                    .iter()
+                    .filter_map(|r| r.get("text").and_then(Value::as_str))
+                    .collect::<String>();
+                if text.contains('\n') && text.len() > 20 {
+                    return Ok(Some(text));
+                }
+            }
+        }
+        Ok(None)
+    }
 }
 
 fn collect_list_tracks(response: &Value, tracks: &mut Vec<Track>) {

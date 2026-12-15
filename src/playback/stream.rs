@@ -1,4 +1,4 @@
-//! A track's audio read in order while it downloads, one bounded range at a time.
+﻿//! A track's audio read in order while it downloads, one bounded range at a time.
 //!
 //! The stream host serves a plain GET at a trickle and drops long connections halfway without
 //! saying so, but it answers a bounded `Range` request at full speed. So the body is asked for
@@ -104,7 +104,6 @@ impl AudioStream {
 
     /// Lets the stream renew its url through `client` when the host refuses it partway through.
     /// `from` is the client that handed the url out, which decides how a new one is asked for.
-    #[cfg(feature = "js")]
     pub(crate) fn renewing(
         mut self,
         client: &Arc<YtMusic>,
@@ -326,3 +325,5 @@ pub(crate) async fn request(
     }
     Ok(response)
 }
+
+

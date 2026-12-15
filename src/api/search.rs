@@ -3,7 +3,7 @@ use serde_json::json;
 
 use crate::client::YtMusic;
 use crate::client::context::Client;
-use crate::models::{Album, Playlist, Track};
+use crate::models::{Album, Artist, Playlist, Track};
 use crate::parse;
 use crate::parse::nav::Nav as _;
 
@@ -110,6 +110,38 @@ impl YtMusic {
             }
         }
         Ok(playlists)
+    }
+
+    pub async fn search_artists(&self, query: &str) -> Result<Vec<Artist>> {
+        self.search_artists_with(query, true).await
+    }
+
+    pub async fn search_artists_with(&self, query: &str, use_auth: bool) -> Result<Vec<Artist>> {
+        let response = self
+            .execute_with(
+                "search",
+                Client::Music,
+                json!({ "query": query, "params": ARTISTS }),
+                use_auth,
+            )
+            .await?;
+        let mut artists = Vec::new();
+        for shelf in parse::find_renderers(&response, "musicShelfRenderer") {
+            for item in shelf.items(&["contents"]) {
+                if let Some(artist) = parse::list_item_artist(item) {
+                    artists.push(artist);
+                }
+            }
+        }
+        Ok(artists)
+    }
+
+    pub async fn search_videos(&self, query: &str) -> Result<Vec<Track>> {
+        self.search_videos_with(query, true).await
+    }
+
+    pub async fn search_videos_with(&self, query: &str, use_auth: bool) -> Result<Vec<Track>> {
+        self.search_tracks(query, VIDEOS, use_auth).await
     }
 
     pub async fn search_suggestions(&self, input: &str) -> Result<Vec<String>> {

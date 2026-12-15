@@ -3,7 +3,9 @@ pub mod nav;
 
 use serde_json::Value;
 
-use crate::models::{Album, AlbumKind, AlbumRef, ArtistRef, Playlist, Thumbnail, Track, TrackKind};
+use crate::models::{
+    Album, AlbumKind, AlbumRef, Artist, ArtistRef, Playlist, Thumbnail, Track, TrackKind,
+};
 use crate::parse::nav::{Nav as _, find_all};
 use crate::util::{parse_clock, parse_year};
 
@@ -11,6 +13,7 @@ pub const EXPLICIT_BADGE: &str = "MUSIC_EXPLICIT_BADGE";
 const GREY_OUT: &str = "MUSIC_ITEM_RENDERER_DISPLAY_POLICY_GREY_OUT";
 const ALBUM_PAGE: &str = "MUSIC_PAGE_TYPE_ALBUM";
 const PLAYLIST_PAGE: &str = "MUSIC_PAGE_TYPE_PLAYLIST";
+const ARTIST_PAGE: &str = "MUSIC_PAGE_TYPE_ARTIST";
 const CHANNEL_PAGE: &str = "MUSIC_PAGE_TYPE_USER_CHANNEL";
 
 fn thumbnails_from_list(list: &[Value]) -> Vec<Thumbnail> {
@@ -444,6 +447,35 @@ pub fn list_item_playlist(item: &Value) -> Option<Playlist> {
             .filter_map(|run| run.str_at(&["text"]))
             .find_map(count_from_text),
         thumbnails: thumbnails(renderer),
+    })
+}
+
+pub fn list_item_artist(item: &Value) -> Option<Artist> {
+    let renderer = item
+        .at(&["musicResponsiveListItemRenderer"])
+        .unwrap_or(item);
+    if page_type(renderer) != Some(ARTIST_PAGE) {
+        return None;
+    }
+    let browse_id = browse_id(renderer)?.to_string();
+    let columns = flex_columns(renderer);
+    let name = columns.first()?.run_text(&["text"])?;
+    let runs = subtitle_column(&columns);
+    let subscribers = runs
+        .iter()
+        .filter_map(|run| run.str_at(&["text"]))
+        .find(|text| text.contains("subscriber"))
+        .map(str::to_string);
+    Some(Artist {
+        browse_id,
+        name,
+        description: None,
+        subscribers,
+        thumbnails: thumbnails(renderer),
+        top_tracks: Vec::new(),
+        songs: None,
+        albums: Vec::new(),
+        singles: Vec::new(),
     })
 }
 

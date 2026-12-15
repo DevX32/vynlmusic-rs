@@ -31,4 +31,19 @@ impl YtMusic {
         }
         Ok(tracks)
     }
+
+    pub async fn queue(&self, video_id: &str) -> Result<Vec<Track>> {
+        let response = self
+            .execute("next", Client::Music, json!({ "videoId": video_id }))
+            .await?;
+        let mut tracks = Vec::new();
+        for panel in parse::find_renderers(&response, "playlistPanelRenderer") {
+            for item in panel.items(&["contents"]) {
+                if let Some(track) = parse::panel_track(item) {
+                    tracks.push(track);
+                }
+            }
+        }
+        Ok(tracks)
+    }
 }

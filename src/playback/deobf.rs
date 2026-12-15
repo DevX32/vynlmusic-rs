@@ -11,6 +11,7 @@ const ASTRING: &str = include_str!("../../assets/js/astring.js");
 const SOLVER: &str = include_str!("../../assets/js/solver.js");
 
 const IFRAME_URL: &str = "https://www.youtube.com/iframe_api";
+const VARIANT: &str = "tv-player-ias.vflset/tv-player-ias.js";
 const JS_STACK: usize = 16 * 1024 * 1024;
 const OS_STACK: usize = 64 * 1024 * 1024;
 const MEMORY: usize = 512 * 1024 * 1024;
@@ -51,10 +52,10 @@ impl std::fmt::Display for Unreadable {
 impl std::error::Error for Unreadable {}
 
 fn bundle() -> &'static str {
-    static BUNDLE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+    static BUNDLE: LazyLock<String> = LazyLock::new(|| {
         use sha1::{Digest as _, Sha1};
         let mut hasher = Sha1::new();
-        for source in [PRELUDE, MERIYAH, ASTRING, SOLVER] {
+        for source in [PRELUDE, MERIYAH, ASTRING, SOLVER, VARIANT] {
             hasher.update(source);
         }
         hasher.finalize()[..4]
@@ -385,7 +386,7 @@ pub async fn fetch(
 
 /// Downloads the script of the player named `id` and reads its signature timestamp.
 async fn download(http: &reqwest::Client, id: String) -> Result<Script> {
-    let url = format!("https://www.youtube.com/s/player/{id}/player_ias.vflset/en_US/base.js");
+    let url = format!("https://www.youtube.com/s/player/{id}/{VARIANT}");
     let response = http
         .get(&url)
         .send()
